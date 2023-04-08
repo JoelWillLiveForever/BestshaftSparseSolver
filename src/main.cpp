@@ -1,4 +1,4 @@
-﻿#include "BestshaftSparseSolver.h"
+#include "bestshaft_sparse_solver.h"
 
 int main(int argc, char** argv)
 {
