@@ -194,7 +194,10 @@ int main( int argc, char **argv )
     vtkSmartPointer<vtkDoubleArray> von_mises_array = vtkSmartPointer<vtkDoubleArray>::New();
     von_mises_array->SetName( "von Mises Stress" );
 
-    double max_von_mises = std::numeric_limits<double>::min();
+    double G11, G22, G33, G12, G13, G23;
+
+    double max_von_mises = std::numeric_limits<double>::min(),
+           sigma_mises;
 
     for ( std::vector<Element>::iterator it = elements.begin(), end = elements.end(); it != end; it++ )
     {
@@ -205,16 +208,16 @@ int main( int argc, char **argv )
               displacements.segment<3>( 3 * it->nodes_ids[3] );
         Eigen::Vector<double, 6> sigma = D * it->B * delta;
 
-        double G11 = sigma[0],   // Gx
-               G22 = sigma[1],     // Gy
-               G33 = sigma[2],     // Gz
-               G23 = sigma[3],     // Gyz
-               G13 = sigma[4],     // Gxz
-               G12 = sigma[5];     // Gxy
+        G11 = sigma[0],   // Gx
+        G22 = sigma[1],   // Gy
+        G33 = sigma[2],   // Gz
+        G23 = sigma[3],   // Gyz
+        G13 = sigma[4],   // Gxz
+        G12 = sigma[5];   // Gxy
 
-        double sigma_mises = ::pow( G11 - G22, 2 ) + ::pow( G22 - G33, 2 ) + ::pow( G33 - G11, 2 );
-        sigma_mises *= 0.5;
+        sigma_mises = 0.5 * ( ::pow( G11 - G22, 2.0 ) + ::pow( G22 - G33, 2.0 ) + ::pow( G33 - G11, 2.0 ) );
         sigma_mises += 3.0 * ( G12 * G12 + G23 * G23 + G13 * G13 );
+        sigma_mises = ::sqrt( sigma_mises );
 
         //std::cout << sigma_mises << std::endl;
         //outfile << sigma_mises << std::endl;
@@ -227,7 +230,7 @@ int main( int argc, char **argv )
 
     // Записать результат в файл .vtk
     if ( verbose_on )
-        std::cout << "Write result to .vtk file...\n";
+        std::cout << "Write result to .vtk (.vtu) file...\n";
 
     std::string filename = output_file_path;
 
