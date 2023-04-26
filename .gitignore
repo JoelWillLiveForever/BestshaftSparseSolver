@@ -465,3 +465,17 @@ dkms.conf
 *.exe
 *.out
 *.app
+
+
+# Other files and folders
+*.frd
+*.vtp
+*.vtu
+*.vtk
+*.msh
+*.stl
+*.test
+*.obj
+*.inp
+
+bin*/
